@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wayfinder Planner 2026 — Travel-Journal Edition</title>
+<style>
+  :root {
+    --bg: #EDE2CE;
+    --page: #FAF3E1;
+    --page-edge: #E5D4B0;
+    --ink: #2B3A2E;
+    --muted: #6F7A6A;
+    --line: #D6C7A3;
+    --accent: #3D6B5E;
+    --accent-2: #5E9687;
+    --accent-soft: #CFE0D7;
+    --warm: #D07A3E;
+    --binding: #6C5A3A;
+    --binding-shine: #B19B6A;
+    --stamp: #8B2F20;
+    --stamp-soft: rgba(139, 47, 32, 0.12);
+    --shadow: 0 24px 60px -20px rgba(43, 58, 46, 0.35);
+    --serif: "Cormorant Garamond", "Georgia", "Times New Roman", serif;
+    --sans: "Inter", -apple-system, "Segoe UI", Arial, sans-serif;
+    --mono: "Courier New", "Courier", monospace;
+  }
+  body.theme-travel-teal {
+    --bg: #D9E8E4;
+    --page: #F0F7F4;
+    --page-edge: #B8D0C9;
+    --ink: #12332D;
+    --muted: #5A7A74;
+    --line: #B8CFC7;
+    --accent: #1E7A6B;
+    --accent-2: #4BA393;
+    --accent-soft: #C5E2D9;
+    --warm: #D49B3E;
+    --binding: #2E4844;
+    --binding-shine: #6A8A82;
+  }
+  body.theme-travel-forest {
+    --bg: #DEE4CF;
+    --page: #F5F1DE;
+    --page-edge: #BFC7A3;
+    --ink: #2A3419;
+    --muted: #677248;
+    --line: #BFC7A3;
+    --accent: #4A6026;
+    --accent-2: #7A9347;
+    --accent-soft: #D4DFB4;
+    --warm: #C86B2F;
+    --binding: #3E4A24;
+    --binding-shine: #8A9D5F;
+  }
+  body.theme-travel-dark {
+    --bg: #121A20;
+    --page: #1E2830;
+    --page-edge: #2A3640;
+    --ink: #E8EFF2;
+    --muted: #8A9AA3;
+    --line: #2E3B44;
+    --accent: #5ECDB4;
+    --accent-2: #8FE0CA;
+    --accent-soft: #1F3A35;
+    --warm: #E0A060;
+    --binding: #3A4850;
+    --binding-shine: #6A7C86;
+    --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+    --stamp: #E89080;
+    --stamp-soft: rgba(232, 144, 128, 0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 22px 16px 40px;
+    transition: background .25s ease, color .25s ease;
+  }
+
+  .topbar {
+    max-width: 1680px;
+    margin: 0 auto 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-family: var(--serif);
+    font-weight: 600;
+    letter-spacing: 2px;
+    font-size: 20px;
+    text-transform: uppercase;
+  }
+  .brand span { color: var(--accent); font-style: italic; font-weight: 500; }
+  .theme-switcher { display: flex; gap: 8px; align-items: center; }
+  .theme-switcher small {
+    color: var(--muted);
+    font-size: 10.5px;
+    letter-spacing: 2px;
+    margin-right: 4px;
+    text-transform: uppercase;
+    font-family: var(--sans);
+  }
+  .swatch {
+    width: 22px; height: 22px; border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid rgba(0,0,0,.1); transition: transform .15s;
+  }
+  .swatch.active { border-color: var(--ink); transform: scale(1.15); }
+  .swatch-travel-sand { background: linear-gradient(135deg, #EDE2CE 0%, #D07A3E 60%, #3D6B5E 100%); }
+  .swatch-travel-teal { background: linear-gradient(135deg, #C5E2D9 0%, #1E7A6B 100%); }
+  .swatch-travel-forest { background: linear-gradient(135deg, #D4DFB4 0%, #4A6026 100%); }
+  .swatch-travel-dark { background: linear-gradient(135deg, #1E2830 0%, #5ECDB4 100%); border-color: rgba(255,255,255,.2); }
+  .date-display {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1.2px;
+  }
+
+  /* Landscape-oriented travel journal — wider than portrait, shorter per-page */
+  .journal {
+    max-width: 1680px;
+    margin: 0 auto;
+    position: relative;
+    display: grid;
+    grid-template-columns: 170px 1fr 1fr 170px;
+    align-items: stretch;
+    box-shadow: var(--shadow);
+    border-radius: 6px;
+    background: var(--page);
+    min-height: 720px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  /* LEFT: Route tabs (life sections — replaces section-tabs at top) */
+  .route-tabs {
+    background: var(--accent);
+    color: #fff;
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .route-header {
+    padding: 4px 18px 14px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 16px;
+    color: rgba(255,255,255,.85);
+    letter-spacing: 1.5px;
+    border-bottom: 1px solid rgba(255,255,255,.18);
+    margin-bottom: 8px;
+  }
+  .route-tab {
+    padding: 9px 18px;
+    font-size: 11px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: rgba(255,255,255,.75);
+    transition: background .15s, color .15s;
+    border-left: 3px solid transparent;
+    font-weight: 500;
+  }
+  .route-tab:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .route-tab.active {
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    border-left-color: var(--warm);
+    font-weight: 600;
+  }
+
+  /* Journal pages */
+  .page {
+    padding: 28px 38px;
+    position: relative;
+    background: var(--page);
+  }
+  .page-left {
+    border-right: 1px dashed var(--line);
+  }
+  .page-right {
+    background: linear-gradient(180deg, var(--page) 0%, var(--page) 98%);
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  .page-title {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: 30px;
+    line-height: 1.1;
+  }
+  .page-title em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+  }
+  .coords {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-align: right;
+  }
+  .coords .lat-lng { color: var(--accent); font-weight: 600; }
+
+  .page-sub {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  /* Stamp decoration — travel journal accent */
+  .stamp {
+    position: absolute;
+    top: 22px;
+    right: 42px;
+    transform: rotate(-6deg);
+    border: 2px solid var(--stamp);
+    color: var(--stamp);
+    padding: 5px 10px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    background: var(--stamp-soft);
+    border-radius: 2px;
+    opacity: .9;
+    font-weight: 700;
+  }
+
+  /* Itinerary modules (travel-journal style) */
+  .itinerary {
+    margin-top: 6px;
+  }
+  .itinerary .day-block {
+    padding: 14px 0;
+    border-bottom: 1px dotted var(--line);
+  }
+  .itinerary .day-block:last-child { border-bottom: none; }
+  .itinerary .day-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .itinerary .day-time .dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .itinerary input[type="text"], .itinerary textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--ink);
+    outline: none;
+    resize: none;
+    padding: 2px 0;
+    border-bottom: 1px solid transparent;
+  }
+  .itinerary input[type="text"]:focus, .itinerary textarea:focus {
+    border-bottom-color: var(--accent);
+  }
+
+  .module {
+    background: rgba(255,255,255,.4);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  body.theme-travel-dark .module { background: rgba(255,255,255,.03); }
+  .module h4 {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--accent);
+    margin-bottom: 8px;
+    font-weight: 600;
+    letter-spacing: .3px;
+  }
+  .module input[type="text"], .module textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px dotted var(--line);
+    padding: 4px 0;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+    resize: none;
+    min-height: 22px;
+    margin-bottom: 4px;
+  }
+  .module input[type="text"]:focus, .module textarea:focus { border-bottom-color: var(--accent); }
+
+  .checkline { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+  .checkline input[type="checkbox"] {
+    width: 15px; height: 15px;
+    accent-color: var(--accent);
+  }
+  .checkline input[type="text"] { flex: 1; margin-bottom: 0; font-size: 13px; }
+
+  .compass-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .compass-card {
+    background: var(--accent-soft);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 10px 12px;
+  }
+  .compass-card .compass-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .compass-card .compass-value {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+  .compass-card .compass-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .trackers-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    font-size: 11px;
+  }
+  .tracker {
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 5px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+    background: rgba(255,255,255,.3);
+  }
+  body.theme-travel-dark .tracker { background: rgba(255,255,255,.04); }
+  .tracker.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* RIGHT: Month strip (edge tabs, on the far right) */
+  .month-strip {
+    background: var(--page-edge);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    gap: 2px;
+  }
+  .month-strip .month-tab {
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    text-align: center;
+    border-left: 3px solid transparent;
+    transition: background .15s, color .15s;
+    font-weight: 600;
+  }
+  .month-strip .month-tab:hover { background: rgba(0,0,0,.04); color: var(--ink); }
+  .month-strip .month-tab.active {
+    background: var(--page);
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Week pill row (below topbar, above journal) */
+  .weeks-row {
+    max-width: 1680px;
+    margin: 0 auto 10px;
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .week-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--page);
+    color: var(--muted);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .week-pill:hover { background: var(--accent-soft); }
+  .week-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* INDEX — polaroid grid (travel-journal table of contents) */
+  .polaroid-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .polaroid {
+    background: rgba(255,255,255,.5);
+    border: 1px solid var(--line);
+    border-bottom-width: 3px;
+    border-radius: 3px;
+    padding: 14px 14px 16px;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    position: relative;
+  }
+  body.theme-travel-dark .polaroid { background: rgba(255,255,255,.04); }
+  .polaroid:hover { transform: translateY(-2px) rotate(-.3deg); box-shadow: 0 12px 24px -10px rgba(0,0,0,.2); }
+  .polaroid::before {
+    content: "";
+    position: absolute;
+    top: 6px; left: 10px; right: 10px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--accent-soft) 0%, var(--accent-2) 100%);
+    border-radius: 2px;
+    opacity: .6;
+  }
+  .polaroid h3 {
+    font-family: var(--serif);
+    font-size: 16px;
+    color: var(--ink);
+    margin-top: 72px;
+    margin-bottom: 4px;
+    letter-spacing: .5px;
+  }
+  .polaroid .polaroid-sub {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .polaroid p {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .footer-note {
+    max-width: 1680px;
+    margin: 14px auto 0;
+    text-align: center;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: .5px;
+  }
+
+  @media (max-width: 1200px) {
+    .journal { grid-template-columns: 130px 1fr 1fr 50px; }
+    .month-strip .month-tab { font-size: 9px; padding: 10px 4px; }
+  }
+  @media (max-width: 900px) {
+    .journal {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+    .route-tabs {
+      flex-direction: row;
+      overflow-x: auto;
+      gap: 0;
+      padding: 0;
+    }
+    .route-header { display: none; }
+    .route-tab {
+      flex: 0 0 auto;
+      border-left: none;
+      border-bottom: 3px solid transparent;
+      padding: 12px 14px;
+    }
+    .route-tab.active {
+      border-bottom-color: var(--warm);
+      border-left-color: transparent;
+    }
+    .page-left { border-right: none; border-bottom: 1px dashed var(--line); }
+    .month-strip {
+      flex-direction: row;
+      overflow-x: auto;
+      padding: 0;
+    }
+    .month-strip .month-tab {
+      flex: 0 0 auto;
+      border-left: none;
+      border-top: 3px solid transparent;
+    }
+    .month-strip .month-tab.active { border-top-color: var(--accent); border-left-color: transparent; }
+    .polaroid-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body class="theme-travel-sand">
+
+<div class="topbar">
+  <div class="brand">WAYFINDER <span>Planner</span> 2026</div>
+  <div class="theme-switcher">
+    <small>Palette</small>
+    <div class="swatch swatch-travel-sand active" data-theme="theme-travel-sand" title="Warm Sand"></div>
+    <div class="swatch swatch-travel-teal" data-theme="theme-travel-teal" title="Coastal Teal"></div>
+    <div class="swatch swatch-travel-forest" data-theme="theme-travel-forest" title="Deep Forest"></div>
+    <div class="swatch swatch-travel-dark" data-theme="theme-travel-dark" title="Nightfall Dark"></div>
+  </div>
+  <div class="date-display" id="dateDisplay"></div>
+</div>
+
+<div class="weeks-row" id="weeksRow"></div>
+
+<div class="journal">
+  <div class="route-tabs" id="routeTabs"></div>
+  <div class="page page-left" id="pageLeft"></div>
+  <div class="page page-right" id="pageRight"></div>
+  <div class="month-strip" id="monthStrip"></div>
+</div>
+
+<p class="footer-note">Runs in any browser · Saves to this browser · No app required · Built for every device</p>
+
+<script>
+  const SECTIONS = [
+    {key:"INDEX",        label:"Compass"},
+    {key:"DAILY",        label:"Today"},
+    {key:"FITNESS",      label:"Movement"},
+    {key:"WELLNESS",     label:"Wellbeing"},
+    {key:"FINANCE",      label:"Ledger"},
+    {key:"PRODUCTIVITY", label:"Focus"},
+    {key:"TODO",         label:"Errands"},
+    {key:"STUDY",        label:"Learning"},
+    {key:"GOAL",         label:"Horizons"},
+    {key:"PROJECT",      label:"Expeditions"},
+    {key:"CHORES",       label:"Household"},
+    {key:"MEAL",         label:"Kitchen"},
+  ];
+  const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  const WEEKS  = ["W01","W02","W03","W04","W05","W06","W07","W08","W09","W10","W11","W12","W13"];
+  const HOURS  = ["06","08","10","12","14","16","18","20"];
+
+  const MODULES_LEFT = [
+    {key:"focus",    label:"Morning Compass",      type:"text"},
+    {key:"intention",label:"Today's Intention",    type:"textarea"},
+    {key:"itinerary",label:"Itinerary",            type:"itinerary"},
+  ];
+  const MODULES_RIGHT = [
+    {key:"kpi",      label:"Snapshot",             type:"compass"},
+    {key:"todo",     label:"Today's Errands",      type:"checklist", rows:5},
+    {key:"trackers", label:"Habit Trail",          type:"trackers"},
+    {key:"meals",    label:"Kitchen Notes",        type:"meals"},
+    {key:"reflect",  label:"Evening Postcard",     type:"textarea"},
+  ];
+
+  const STORAGE_KEY = "planner2026-wayfinder";
+  const state = loadState();
+  function loadState(){ try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e){ return {}; } }
+  function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function getKey() { return `${state.section||"INDEX"}::${state.month||currentMonth()}::${state.week||"W01"}`; }
+  function currentMonth(){ return MONTHS[new Date().getMonth()]; }
+  function currentWeek(){
+    const now = new Date();
+    const start = new Date(now.getFullYear(),0,1);
+    const diff = now - start;
+    const w = Math.min(12, Math.floor(diff / (7*24*3600*1000))) + 1;
+    return `W${String(w).padStart(2,"0")}`;
+  }
+  function initDefaults(){
+    state.theme   = state.theme   || "theme-travel-sand";
+    state.section = state.section || "INDEX";
+    state.month   = state.month   || currentMonth();
+    state.week    = state.week    || currentWeek();
+    state.entries = state.entries || {};
+  }
+  initDefaults();
+  document.body.className = "";
+  document.body.classList.add(state.theme);
+
+  function getEntry(k, fallback){
+    const key = getKey();
+    if (!state.entries[key]) state.entries[key] = {};
+    return state.entries[key][k] ?? (fallback !== undefined ? fallback : "");
+  }
+  function setEntry(k, v){
+    const key = getKey();
+    if (!state.entries[key]) state.entries[key] = {};
+    state.entries[key][k] = v;
+    saveState();
+  }
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  }
+
+  function renderDateDisplay(){
+    const d = new Date();
+    document.getElementById("dateDisplay").textContent =
+      d.toLocaleDateString(undefined,{weekday:"long", month:"short", day:"numeric", year:"numeric"});
+  }
+  renderDateDisplay();
+
+  function renderRouteTabs(){
+    const host = document.getElementById("routeTabs");
+    host.innerHTML = `<div class="route-header">Route</div>` + SECTIONS.map(s =>
+      `<div class="route-tab${state.section === s.key ? " active" : ""}" data-section="${s.key}">${s.label}</div>`
+    ).join("");
+    host.querySelectorAll(".route-tab").forEach(el => {
+      el.addEventListener("click", () => {
+        state.section = el.dataset.section;
+        saveState();
+        renderAll();
+      });
+    });
+  }
+  function renderMonthStrip(){
+    const host = document.getElementById("monthStrip");
+    host.innerHTML = MONTHS.map(m =>
+      `<div class="month-tab${state.month === m ? " active" : ""}" data-month="${m}">${m}</div>`
+    ).join("");
+    host.querySelectorAll(".month-tab").forEach(el => {
+      el.addEventListener("click", () => {
+        state.month = el.dataset.month;
+        saveState();
+        renderAll();
+      });
+    });
+  }
+  function renderWeeksRow(){
+    const host = document.getElementById("weeksRow");
+    host.innerHTML = WEEKS.map(w =>
+      `<div class="week-pill${state.week === w ? " active" : ""}" data-week="${w}">${w}</div>`
+    ).join("");
+    host.querySelectorAll(".week-pill").forEach(el => {
+      el.addEventListener("click", () => {
+        state.week = el.dataset.week;
+        saveState();
+        renderAll();
+      });
+    });
+  }
+
+  function renderText(m, v) {
+    return `<input type="text" data-key="${m.key}" value="${escapeHtml(v||"")}" placeholder="${escapeHtml(m.label)}...">`;
+  }
+  function renderTextarea(m, v) {
+    return `<textarea rows="3" data-key="${m.key}" placeholder="${escapeHtml(m.label)}...">${escapeHtml(v||"")}</textarea>`;
+  }
+  function renderItinerary(m, v) {
+    const val = (typeof v === "object" && v !== null) ? v : {};
+    return `<div class="itinerary">` + HOURS.map(h => {
+      const entry = val[h] || "";
+      return `
+        <div class="day-block">
+          <div class="day-time"><span class="dot"></span>${h}:00</div>
+          <input type="text" data-key="${m.key}" data-sub="${h}" value="${escapeHtml(entry)}" placeholder="What's happening at ${h}:00...">
+        </div>`;
+    }).join("") + `</div>`;
+  }
+  function renderChecklist(m, v) {
+    const rows = m.rows || 5;
+    const val = (typeof v === "object" && v !== null) ? v : {};
+    let html = "";
+    for (let i = 0; i < rows; i++) {
+      const item = val[i] || {done:false, text:""};
+      html += `<div class="checkline">
+        <input type="checkbox" data-key="${m.key}" data-sub="${i}" data-field="done" ${item.done?"checked":""}>
+        <input type="text" data-key="${m.key}" data-sub="${i}" data-field="text" value="${escapeHtml(item.text||"")}" placeholder="...">
+      </div>`;
+    }
+    return html;
+  }
+  function renderTrackers(m, v) {
+    const items = ["Walk","Water","Read","Sleep 8h","No Phone","Outside","Gratitude","Mindful"];
+    const val = (typeof v === "object" && v !== null) ? v : {};
+    return `<div class="trackers-row">` + items.map(it => `
+      <div class="tracker${val[it] ? " active" : ""}" data-key="${m.key}" data-name="${it}">${it}</div>
+    `).join("") + `</div>`;
+  }
+  function renderMeals(m, v) {
+    const labels = ["Breakfast","Lunch","Dinner"];
+    const val = (typeof v === "object" && v !== null) ? v : {};
+    return labels.map(l => `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+        <small style="width:78px;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:1.3px;text-transform:uppercase;">${l}</small>
+        <input type="text" data-key="${m.key}" data-sub="${l}" value="${escapeHtml(val[l]||"")}" placeholder="...">
+      </div>
+    `).join("");
+  }
+  function renderCompass(m) {
+    const snap = getEntry("snapshot", {});
+    const mood  = snap.mood  || "—";
+    const energy = snap.energy || "—";
+    const hydration = snap.water || 0;
+    const sleep = snap.sleep || "—";
+    return `
+      <div class="compass-grid">
+        <div class="compass-card">
+          <div class="compass-label">Mood</div>
+          <div class="compass-value"><input type="text" data-snap="mood" value="${escapeHtml(mood)}" style="background:transparent;border:none;color:var(--accent);font-family:var(--serif);font-size:22px;font-weight:600;outline:none;width:100%;" placeholder="—"></div>
+          <div class="compass-sub">today's read</div>
+        </div>
+        <div class="compass-card">
+          <div class="compass-label">Energy</div>
+          <div class="compass-value"><input type="text" data-snap="energy" value="${escapeHtml(energy)}" style="background:transparent;border:none;color:var(--accent);font-family:var(--serif);font-size:22px;font-weight:600;outline:none;width:100%;" placeholder="—"></div>
+          <div class="compass-sub">1–10 scale</div>
+        </div>
+        <div class="compass-card">
+          <div class="compass-label">Hydration</div>
+          <div class="compass-value"><input type="number" data-snap="water" value="${hydration}" style="background:transparent;border:none;color:var(--accent);font-family:var(--serif);font-size:22px;font-weight:600;outline:none;width:100%;" placeholder="0">glasses</div>
+          <div class="compass-sub">goal: 8</div>
+        </div>
+        <div class="compass-card">
+          <div class="compass-label">Sleep</div>
+          <div class="compass-value"><input type="text" data-snap="sleep" value="${escapeHtml(sleep)}" style="background:transparent;border:none;color:var(--accent);font-family:var(--serif);font-size:22px;font-weight:600;outline:none;width:100%;" placeholder="—"></div>
+          <div class="compass-sub">hours last night</div>
+        </div>
+      </div>`;
+  }
+
+  function renderModule(m) {
+    const v = getEntry(m.key);
+    let body = "";
+    switch (m.type) {
+      case "text":       body = renderText(m, v); break;
+      case "textarea":   body = renderTextarea(m, v); break;
+      case "itinerary":  body = renderItinerary(m, v); break;
+      case "checklist":  body = renderChecklist(m, v); break;
+      case "trackers":   body = renderTrackers(m, v); break;
+      case "meals":      body = renderMeals(m, v); break;
+      case "compass":    body = renderCompass(m); break;
+    }
+    return `<div class="module"><h4>${m.label}</h4>${body}</div>`;
+  }
+
+  function renderDailySpread(){
+    const day = new Date().getDate();
+    const sectionLabel = SECTIONS.find(s => s.key === state.section)?.label || state.section;
+    const monthName = ({JAN:"January",FEB:"February",MAR:"March",APR:"April",MAY:"May",JUN:"June",JUL:"July",AUG:"August",SEP:"September",OCT:"October",NOV:"November",DEC:"December"})[state.month];
+
+    document.getElementById("pageLeft").innerHTML = `
+      <div class="page-header">
+        <div>
+          <div class="page-sub">${sectionLabel} · ${state.week}</div>
+          <div class="page-title">${monthName} <em>${String(day).padStart(2,"0")}</em></div>
+        </div>
+        <div class="coords">
+          <div>ROUTE</div>
+          <div class="lat-lng">${state.section}</div>
+        </div>
+      </div>
+      ${MODULES_LEFT.map(renderModule).join("")}
+    `;
+    document.getElementById("pageRight").innerHTML = `
+      <div class="page-header">
+        <div>
+          <div class="page-sub">Daily Snapshot</div>
+          <div class="page-title">In <em>Transit</em></div>
+        </div>
+        <div class="coords">
+          <div>REFLECTION</div>
+          <div class="lat-lng">POSTCARD</div>
+        </div>
+      </div>
+      <div class="stamp">${state.month} · ${String(day).padStart(2,"0")} · 2026</div>
+      ${MODULES_RIGHT.map(renderModule).join("")}
+    `;
+    bindModules();
+  }
+
+  function renderIndexSpread(){
+    const items = SECTIONS.filter(s => s.key !== "INDEX");
+    const half = Math.ceil(items.length / 2);
+    const leftItems = items.slice(0, half);
+    const rightItems = items.slice(half);
+
+    const descriptions = {
+      DAILY: "Your itinerary for today",
+      FITNESS: "Movement log, body trail",
+      WELLNESS: "Sleep, mood, gentle rituals",
+      FINANCE: "Money ledger, running balance",
+      PRODUCTIVITY: "Deep work, focus blocks",
+      TODO: "Errands, short trips",
+      STUDY: "Notes, chapter markers",
+      GOAL: "Horizons, milestone pins",
+      PROJECT: "Expeditions, multi-week journeys",
+      CHORES: "Household rotation",
+      MEAL: "Kitchen notes, grocery list",
+    };
+
+    const polaroidHtml = (arr) => arr.map(s =>
+      `<div class="polaroid" data-section="${s.key}">
+        <div class="polaroid-sub">${s.key}</div>
+        <h3>${s.label}</h3>
+        <p>${descriptions[s.key] || ""}</p>
+      </div>`).join("");
+
+    document.getElementById("pageLeft").innerHTML = `
+      <div class="page-header">
+        <div>
+          <div class="page-sub">2026 Planner</div>
+          <div class="page-title">The <em>Compass</em></div>
+        </div>
+        <div class="coords">
+          <div>INDEX</div>
+          <div class="lat-lng">${state.month} · ${state.week}</div>
+        </div>
+      </div>
+      <div class="polaroid-grid">${polaroidHtml(leftItems)}</div>
+    `;
+    document.getElementById("pageRight").innerHTML = `
+      <div class="page-header">
+        <div>
+          <div class="page-sub">Continued</div>
+          <div class="page-title">The <em>Journey</em></div>
+        </div>
+        <div class="coords">
+          <div>SECTIONS</div>
+          <div class="lat-lng">12 / 12</div>
+        </div>
+      </div>
+      <div class="stamp">Any Device · Any Browser</div>
+      <div class="polaroid-grid">${polaroidHtml(rightItems)}</div>
+      <div class="module" style="margin-top:22px;">
+        <h4>Quick Start</h4>
+        <p style="font-size:12.5px;line-height:1.55;color:var(--muted);">
+          Pick your <strong style="color:var(--accent);">Route</strong> on the left, your <strong style="color:var(--accent);">Month</strong> on the right, and your <strong style="color:var(--accent);">Week</strong> up top. The planner saves to this browser only — no login, no sync, no ecosystem needed. Works on Samsung, Android, iPhone, desktop, anywhere.
+        </p>
+      </div>
+    `;
+    document.querySelectorAll(".polaroid").forEach(el => {
+      el.addEventListener("click", () => {
+        state.section = el.dataset.section;
+        saveState();
+        renderAll();
+      });
+    });
+  }
+
+  function bindModules(){
+    document.querySelectorAll(".module input[type='text'], .module textarea, .itinerary input[type='text']").forEach(el => {
+      el.addEventListener("input", onFieldChange);
+    });
+    document.querySelectorAll(".module input[type='checkbox']").forEach(el => {
+      el.addEventListener("change", onFieldChange);
+    });
+    document.querySelectorAll(".tracker").forEach(el => {
+      el.addEventListener("click", () => {
+        const key = el.dataset.key;
+        const name = el.dataset.name;
+        let v = getEntry(key);
+        if (typeof v !== "object" || !v) v = {};
+        v[name] = !v[name];
+        setEntry(key, v);
+        el.classList.toggle("active", !!v[name]);
+      });
+    });
+    document.querySelectorAll("[data-snap]").forEach(el => {
+      el.addEventListener("input", () => {
+        let snap = getEntry("snapshot");
+        if (typeof snap !== "object" || !snap) snap = {};
+        snap[el.dataset.snap] = el.value;
+        setEntry("snapshot", snap);
+      });
+    });
+  }
+  function onFieldChange(e){
+    const el = e.target;
+    const key = el.dataset.key;
+    const sub = el.dataset.sub;
+    const field = el.dataset.field;
+    if (!key) return;
+    let current = getEntry(key);
+    if (sub !== undefined) {
+      if (typeof current !== "object" || current === null) current = {};
+      if (field) {
+        const idx = parseInt(sub, 10);
+        if (!current[idx]) current[idx] = {done:false, text:""};
+        current[idx][field] = (el.type === "checkbox") ? el.checked : el.value;
+      } else {
+        current[sub] = el.value;
+      }
+    } else {
+      current = el.value;
+    }
+    setEntry(key, current);
+  }
+
+  document.querySelectorAll(".swatch").forEach(el => {
+    el.addEventListener("click", () => {
+      document.body.className = "";
+      document.body.classList.add(el.dataset.theme);
+      state.theme = el.dataset.theme;
+      saveState();
+      document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+      el.classList.add("active");
+    });
+  });
+
+  function renderAll() {
+    renderRouteTabs();
+    renderMonthStrip();
+    renderWeeksRow();
+    if (state.section === "INDEX") renderIndexSpread();
+    else renderDailySpread();
+    document.querySelectorAll(".swatch").forEach(s => {
+      s.classList.toggle("active", s.dataset.theme === state.theme);
+    });
+  }
+  renderAll();
+</script>
+</body>
+</html>
